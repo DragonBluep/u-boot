@@ -834,7 +834,7 @@ static const int mt7981_mt7531_int_funcs[] = { 1, };
 static const int mt7981_ant_sel_pins[] = {
 	14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 34, 35 };
 static const int mt7981_ant_sel_funcs[] = {
-	6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 };
+	6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 };
 
 static const struct mtk_group_desc mt7981_groups[] = {
 	/* @GPIO(0,1): WA_AICE(2) */
@@ -1000,7 +1000,7 @@ static const struct mtk_io_type_desc mt7981_io_type_desc[] = {
  * allows that people tend to use through the device tree.
  */
 static const char *const mt7981_wa_aice_groups[] = { "wa_aice1", "wa_aice2",
-	"wm_aice1_1", "wa_aice3", "wm_aice1_2", };
+	"wm_aice1", "wa_aice3", "wm_aice2", };
 static const char *const mt7981_uart_groups[] = { "net_wo0_uart_txd_0",
 	"net_wo0_uart_txd_1", "net_wo0_uart_txd_2", "uart0", "uart1_0",
 	"uart1_1", "uart1_2", "uart1_3", "uart2_0", "uart2_0_tx_rx", "uart2_1",

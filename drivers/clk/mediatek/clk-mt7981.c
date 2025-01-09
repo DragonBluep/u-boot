@@ -223,7 +223,7 @@ static const struct mtk_parent emmc_400m_parents[] = {
 	TOP_PARENT(CLK_TOP_CB_CKSQ_40M),
 	TOP_PARENT(CLK_TOP_CB_NET2_D2),
 	TOP_PARENT(CLK_TOP_CB_MM_D2),
-	TOP_PARENT(CLK_TOP_CB_NET2_D2),
+	TOP_PARENT(CLK_TOP_CB_NET2_D4),
 };
 
 static const struct mtk_parent csw_f26m_parents[] = {
@@ -589,9 +589,9 @@ static const struct mtk_gate infracfg_gates[] = {
 	GATE_INFRA1_INFRA(CLK_INFRA_SPI1_HCK_CK, "infra_spi1_hck", CLK_INFRA_66M_MCK,
 			  14),
 	GATE_INFRA1_TOP(CLK_INFRA_FRTC_CK, "infra_frtc", CLK_TOP_CB_RTC_32K, 15),
-	GATE_INFRA1_TOP(CLK_INFRA_MSDC_CK, "infra_msdc", CLK_TOP_EMMC_400M, 16),
+	GATE_INFRA1_TOP(CLK_INFRA_MSDC_CK, "infra_msdc", CLK_TOP_EMMC_208M, 16),
 	GATE_INFRA1_TOP(CLK_INFRA_MSDC_HCK_CK, "infra_msdc_hck",
-			CLK_TOP_EMMC_208M, 17),
+			CLK_TOP_EMMC_400M, 17),
 	GATE_INFRA1_TOP(CLK_INFRA_MSDC_133M_CK, "infra_msdc_133m",
 			CLK_TOP_SYSAXI, 18),
 	GATE_INFRA1_TOP(CLK_INFRA_MSDC_66M_CK, "infra_msdc_66m", CLK_TOP_SYSAXI,
