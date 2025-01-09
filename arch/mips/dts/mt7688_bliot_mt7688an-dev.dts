@@ -1,0 +1,205 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+/dts-v1/;
+
+#include "mt7628a.dtsi"
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/input.h>
+#include <dt-bindings/leds/common.h>
+
+/**
+ * Left                                                         Right
+ * 1  - VDD
+ * 2  - VDD
+ * 3  - SPI_CS1 <----> SPI_CS1                                GND -  1
+ * 4  - GPIO0 <------> GPIO#11                                VDD -  2
+ * 5  - UART_TXD0 <--> UART_TXD0                              VDD -  3
+ * 6  - UART_RXD0 <--> UART_RXD0       UART_RXD1 <----> UART_RXD1 -  4
+ * 7  - RP_P0 <------> RP_P0           UART_TXD1 <----> UART_TXD1 -  5
+ * 8  - RN_P0 <------> RN_P0             GPIO#44 <-------> WLED_N -  6
+ * 9  - TP_P0 <------> TP_P0             LED_SYS <--> EPHY_LED1_N -  7
+ * 10 - TN_P0 <------> TN_P0         EPHY_LED0_N <--> EPHY_LED0_N -  8
+ * 11 - TP_P1 <------> GPIO#14           LED_USB <--> EPHY_LED2_N -  9
+ * 12 - USB_DP <-----> USB_DP            GPIO#40 <--> EPHY_LED3_N - 10
+ * 13 - USB_DM <-----> USB_DM            GPIO#39 <--> EPHY_LED4_N - 11
+ * 14 -                                  KEY_RST <----> WDT_RST_N - 12
+ * 15 -                                  GPIO#37 <-----> REF_CLK0 - 13
+ * 16 - RN_P2 <------> GPIO#19           PERST_N <------> PERST_N - 14
+ * 17 - TP_P2 <------> PWM_CH2         PCIE_CKP0 <----> PCIE_CKP0 - 15
+ * 18 - TN_P2 <------> PWM_CH3         PCIE_CKN0 <----> PCIE_CKN0 - 16
+ * 19 - TP_P3 <------> SD_WP           PCIE_RXN0 <----> PCIE_RXN0 - 17
+ * 20 - TN_P3 <------> SD_CD           PCIE_RXP0 <----> PCIE_RXP0 - 18
+ * 21 - RP_P3 <------> SD_D1           PCIE_TXP0 <----> PCIE_TXP0 - 19
+ * 22 - RN_P3 <------> SD_D0           PCIE_TXN0 <----> PCIE_TXN0 - 20
+ * 23 - RP_P4 <------> SD_CLK             GPIO#0 <------> I2S_SDI - 21
+ * 24 - RN_P4 <------> SD_CMD             GPIO#1 <------> I2S_SDO - 22
+ * 25 - TP_P4 <------> SD_D3              GPIO#2 <-------> I2S_WS - 23
+ * 26 - TN_P4 <------> SD_D2              GPIO#3 <------> I2S_CLK - 24
+ * 27 -                                                       GND - 25
+ * 28 -
+ */
+
+/ {
+	compatible = "bliot,mt7688an-dev", "mediatek,mt7688-soc";
+	model = "BLIOT MT7688AN-Dev";
+
+	/delete-node/ clock-48m;
+	/delete-node/ watchdog@10000100;
+	/delete-node/ serial@10000e00;
+	/delete-node/ usb-phy@10120000;
+	/delete-node/ ehci@101c0000;
+	/delete-node/ mmc@10130000;
+
+	aliases {
+		serial0 = &uart0;
+		spi0 = &spi0;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	gpio-keys {
+		compatible = "gpio-keys";
+
+		button-reset {
+			label = "reset";
+			linux,code = <KEY_RESTART>;
+			gpios = <&gpio1 6 GPIO_ACTIVE_LOW>;
+		};
+	};
+
+	gpio-leds {
+		compatible = "gpio-leds";
+
+		led-sys {
+			color = <LED_COLOR_ID_GREEN>;
+			function = "sys";
+			gpios = <&gpio1 10 GPIO_ACTIVE_LOW>;
+			default-state = "on";
+		};
+
+		led-usb {
+			color = <LED_COLOR_ID_BLUE>;
+			function = LED_FUNCTION_USB;
+			gpios = <&gpio1 9 GPIO_ACTIVE_LOW>;
+			default-state = "off";
+		};
+	};
+
+	options {
+		u-boot {
+			compatible = "u-boot,config";
+			boot-btn1 = "reset";
+			boot-led1 = "green:sys";
+			bootcmd_1-1 = "tftp_boot_ik";
+			bootcmd_1-2 = "tftp_update_fw";
+			bootcmd_1-3 = "switch_console";
+			bootcmd_1-4 = "initenv";
+		};
+	};
+};
+
+&eth {
+	pinctrl-names = "default";
+	pinctrl-0 = <&ephy_iot_mode>, <&ephy_led_pin>;
+};
+
+&gpio1 {
+	pcie-reset {
+		gpio-hog;
+		gpios = <4 GPIO_ACTIVE_LOW>;
+		output-high;
+	};
+};
+
+&pinctrl {
+	pinctrl-0 = <&state_default>, <&sd_iot_mode>, <&pwm_pins>;
+
+	/delete-node/ spi-single-pins;
+	/delete-node/ uart2-pins;
+	/delete-node/ uart2-pwm-pins;
+	/delete-node/ i2c-pins;
+	/delete-node/ ephy-router-mode;
+	/delete-node/ sd-router-mode;
+	/delete-node/ emmc-iot-8bit-mode;
+
+	ephy_led_pin: ephy-led-pin {
+		groups = "p0led_a";
+		function = "led";
+	};
+
+	pwm_pins: pwm-pins {
+		groups = "uart2";
+		function = "pwm";
+	};
+};
+
+&spi0 {
+	pinctrl-0 = <&spi_dual_pins>;
+	num-cs = <2>;
+
+	flash@0 {
+		compatible = "jedec,spi-nor";
+		reg = <0>;
+		spi-max-frequency = <35000000>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "u-boot";
+				reg = <0x00000 0x30000>;
+			};
+
+			partition@30000 {
+				label = "u-boot-env";
+				reg = <0x30000 0x10000>;
+			};
+
+			partition@40000 {
+				label = "factory";
+				reg = <0x40000 0x10000>;
+			};
+
+			partition@50000 {
+				label = "firmware";
+				reg = <0x50000 0x00000>;
+			};
+		};
+	};
+};
+
+&state_default {
+	gpio-pins {
+		groups = "gpio0", "spis", "i2s", "wdt", "perst", "refclk", "i2c", "pwm0",
+			 "pwm1", "wled_a", "p1led_a", "p2led_a", "p3led_a", "p4led_a";
+		function = "gpio";
+	};
+
+	i2s-pad-pinconf {
+		groups = "i2s_clk_pad", "i2s_ws_pad", "i2s_sdo_pad", "i2s_sdi_pad";
+		function = "digital";
+	};
+
+	ref-clko-pad-pinconf {
+		groups = "ref_clko_pad";
+		function = "digital";
+	};
+
+	wlen-od-pinconf {
+		groups = "wlen_od";
+		function = "disable";
+	};
+};
+
+&uart0 {
+	status = "okay";
+};
+
+&uart1 {
+	status = "okay";
+};
