@@ -1243,7 +1243,7 @@ U_BOOT_LONGHELP(mtd,
 #endif
 	"\n"
 	"With:\n"
-	"\t<name>: NAND partition/chip name (or corresponding DM device name or OF path)\n"
+	"\t<name>: MTD partition/chip name (or corresponding DM device name or OF path)\n"
 	"\t<addr>: user address from/to which data will be retrieved/stored\n"
 	"\t<off>: offset in <name> in bytes (default: start of the part)\n"
 	"\t\t* must be block-aligned for erase\n"
